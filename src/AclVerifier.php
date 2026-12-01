@@ -120,7 +120,8 @@ class AclVerifier
         if (!$request) {
             $request = request();
         }
-        [$controller, $action] = explode('@', $request->route()->getActionName());
+
+        [$controller, $action] = array_pad(explode('@', $request->route()->getActionName(), 2), 2, '__invoke');
 
         $tokenGroup = null;
         if (class_exists($controller) && property_exists($controller, 'tokenGroup')) {
