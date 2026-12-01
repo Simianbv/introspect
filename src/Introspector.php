@@ -55,7 +55,7 @@ class Introspector
         if (!$receivedUserAccessToken) {
             $authorizationHeader = $this->request->header('Authorization');
 
-            if (strlen($authorizationHeader) == 0) {
+            if (strlen((string) $authorizationHeader) === 0) {
                 throw new InvalidInputException ("No Authorization header present");
             }
 
@@ -68,6 +68,7 @@ class Introspector
             throw new InvalidInputException ("No Bearer token in the Authorization header present");
         }
 
+        $token = null;
         try {
             $token = $this->verifier->generateAclToken();
             $result = $this->introspect($this->user_access_token);
@@ -84,15 +85,19 @@ class Introspector
 
             $this->verifier->verify($this->getRequest(), $acl);
         } catch (RequestException $exception) {
-            if ($exception->hasResponse()) {
-                $result = json_decode(( string )$exception->getResponse()->getBody(), true);
+
+            $response = method_exists($exception, 'getResponse') ? $exception->getResponse() : null;
+
+            if ($response !== null) {
+                $result = json_decode((string) $response->getBody(), true);
                 $errorMessage = isset($result['error']) && is_string($result['error'])
                     ? $result['error']
-                    : "Invalid token, unable to get a valid response from the introspection.";
-                throw new InvalidAccessTokenException ($errorMessage, null, $exception, $token);
-            } else {
-                throw new InvalidAccessTokenException ($exception, null, $exception, $token);
+                    : 'Invalid token, unable to get a valid response from the introspection.';
+                throw new InvalidAccessTokenException($errorMessage, 0, $exception, $token);
             }
+
+            throw new InvalidAccessTokenException($exception->getMessage(), 0, $exception, $token);
+            
         } catch (Exception $exception) {
             throw new InvalidAccessTokenException("Unable to verify user token, cannot continue: " . $exception->getMessage(), null, $exception, $token);
         }

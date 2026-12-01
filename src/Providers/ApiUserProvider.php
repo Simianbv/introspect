@@ -31,7 +31,6 @@ class ApiUserProvider implements UserProvider
      */
     public function retrieveById($identifier)
     {
-        // $this->http->call('/users/');
         $user = session()->get($identifier);
         return $this->getApiUser($user);
     }
@@ -49,6 +48,10 @@ class ApiUserProvider implements UserProvider
         if ($user !== null) {
             return new ApiUser((array)$user);
         }
+    }
+
+    public function rehashPasswordIfRequired(Authenticatable $user, array $credentials, bool $force = false): void
+    {
     }
 
     /**
