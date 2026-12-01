@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
-use Simianbv\Introspect\Contracts\RequiresAclValdation;
+use Simianbv\Introspect\Contracts\RequiresAclVerification;
 use Simianbv\Introspect\Exceptions\NoAccessException;
 
 class AclVerifier
@@ -104,7 +104,7 @@ class AclVerifier
         $implementations = class_implements($request->route()->getController());
 
         return (
-            in_array(RequiresAclValdation::class, $implementations) &&
+            in_array(RequiresAclVerification::class, $implementations) &&
             $request->route()->getController()->excludeFromAclVerification() === true
         );
     }
